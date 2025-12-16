@@ -306,3 +306,46 @@ export class GmailError extends Error implements GmailError {
     this.details = details;
   }
 }
+
+// Send-As Types
+export interface SendAsAddress {
+  sendAsEmail: string;
+  displayName?: string;
+  replyToAddress?: string;
+  signature?: string;
+  isPrimary?: boolean;
+  isDefault?: boolean;
+  treatAsAlias?: boolean;
+  verificationStatus?: 'verificationStatusUnspecified' | 'accepted' | 'pending';
+  smtpMsa?: {
+    host: string;
+    port: number;
+    username?: string;
+    password?: string;
+    securityMode?: 'none' | 'ssl' | 'starttls';
+  };
+}
+
+export interface GetSendAsResponse {
+  sendAs: SendAsAddress[];
+}
+
+export interface ManageSendAsParams {
+  email: string;
+  action: 'list' | 'get' | 'create' | 'update' | 'delete' | 'verify';
+  sendAsEmail?: string;
+  data?: {
+    displayName?: string;
+    replyToAddress?: string;
+    signature?: string;
+    treatAsAlias?: boolean;
+    isDefault?: boolean;
+    smtpMsa?: {
+      host: string;
+      port: number;
+      username?: string;
+      password?: string;
+      securityMode?: 'none' | 'ssl' | 'starttls';
+    };
+  };
+}

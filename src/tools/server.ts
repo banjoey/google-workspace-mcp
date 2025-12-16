@@ -30,7 +30,8 @@ import {
   handleManageWorkspaceLabel,
   handleManageWorkspaceLabelAssignment,
   handleManageWorkspaceLabelFilter,
-  handleManageWorkspaceAttachment
+  handleManageWorkspaceAttachment,
+  handleManageWorkspaceSendAs
 } from './gmail-handlers.js';
 
 import {
@@ -69,7 +70,8 @@ import {
   SendEmailArgs,
   AuthenticateAccountArgs,
   ManageDraftParams,
-  ManageAttachmentParams
+  ManageAttachmentParams,
+  ManageSendAsParams
 } from './types.js';
 import {
   ManageLabelParams,
@@ -94,7 +96,8 @@ import {
   assertDrivePermissionArgs,
   assertDriveDeleteArgs,
   assertManageAttachmentParams,
-  assertGetContactsParams
+  assertGetContactsParams,
+  assertManageSendAsParams
 } from './type-guards.js';
 
 export class GSuiteServer {
@@ -213,6 +216,10 @@ export class GSuiteServer {
           case 'manage_workspace_attachment':
             assertManageAttachmentParams(args);
             result = await handleManageWorkspaceAttachment(args as ManageAttachmentParams);
+            break;
+          case 'manage_workspace_send_as':
+            assertManageSendAsParams(args);
+            result = await handleManageWorkspaceSendAs(args as ManageSendAsParams);
             break;
 
           // Calendar Operations

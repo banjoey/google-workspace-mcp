@@ -329,3 +329,7 @@ export {
   ManageDraftParams,
   DraftAction
 } from '../modules/gmail/services/draft.js';
+
+export {
+  ManageSendAsParams
+} from '../modules/gmail/types.js';

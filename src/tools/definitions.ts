@@ -378,6 +378,106 @@ export const gmailTools: ToolMetadata[] = [
     }
   },
   {
+    name: 'manage_workspace_send_as',
+    category: 'Gmail/Settings',
+    description: `Manage Gmail send-as addresses for sending email from alternate addresses.
+
+    IMPORTANT: Before any operation:
+    1. Verify account access with list_workspace_accounts
+    2. Confirm account if multiple exist
+    3. For external addresses, SMTP credentials may be required
+
+    Operations:
+    - list: Get all configured send-as addresses
+    - get: Get details of a specific send-as address
+    - create: Add a new send-as address (requires verification for external addresses)
+    - update: Modify an existing send-as address (display name, signature, reply-to, default status)
+    - delete: Remove a send-as address (cannot delete primary address)
+    - verify: Send verification email for pending addresses
+
+    Use Cases:
+    - Email consolidation: Add Gmail accounts as send-as addresses
+    - Professional email: Configure custom domain addresses
+    - Team management: Set up shared sending addresses
+
+    Note: For external addresses (non-Gmail), you may need to provide SMTP server credentials.
+    The verification status must be 'accepted' before you can send from that address.`,
+    aliases: ['manage_send_as', 'send_as_settings', 'alias_management'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Gmail account to configure'
+        },
+        action: {
+          type: 'string',
+          enum: ['list', 'get', 'create', 'update', 'delete', 'verify'],
+          description: 'Operation to perform'
+        },
+        sendAsEmail: {
+          type: 'string',
+          description: 'The send-as email address (required for get/create/update/delete/verify)'
+        },
+        data: {
+          type: 'object',
+          description: 'Configuration data for create/update operations',
+          properties: {
+            displayName: {
+              type: 'string',
+              description: 'Display name to show for this address'
+            },
+            replyToAddress: {
+              type: 'string',
+              description: 'Reply-to address (if different from send-as address)'
+            },
+            signature: {
+              type: 'string',
+              description: 'HTML signature for emails sent from this address'
+            },
+            treatAsAlias: {
+              type: 'boolean',
+              description: 'Whether to treat as alias (true) or external address (false). For Gmail addresses in same domain, use true.'
+            },
+            isDefault: {
+              type: 'boolean',
+              description: 'Make this the default send-as address'
+            },
+            smtpMsa: {
+              type: 'object',
+              description: 'SMTP server configuration (required for external non-Gmail addresses)',
+              properties: {
+                host: {
+                  type: 'string',
+                  description: 'SMTP server hostname'
+                },
+                port: {
+                  type: 'number',
+                  description: 'SMTP server port (typically 587 or 465)'
+                },
+                username: {
+                  type: 'string',
+                  description: 'SMTP authentication username'
+                },
+                password: {
+                  type: 'string',
+                  description: 'SMTP authentication password'
+                },
+                securityMode: {
+                  type: 'string',
+                  enum: ['none', 'ssl', 'starttls'],
+                  description: 'Connection security mode'
+                }
+              },
+              required: ['host', 'port']
+            }
+          }
+        }
+      },
+      required: ['email', 'action']
+    }
+  },
+  {
     name: 'manage_workspace_draft',
     category: 'Gmail/Drafts',
     description: `Manage Gmail drafts with CRUD operations and sending.

@@ -14,7 +14,10 @@ import {
   Label,
   GetLabelsResponse,
   GetLabelFiltersResponse,
-  LabelFilter
+  LabelFilter,
+  ManageSendAsParams,
+  SendAsAddress,
+  GetSendAsResponse
 } from '../types.js';
 import { AttachmentIndexService } from '../../attachments/index-service.js';
 
@@ -30,6 +33,7 @@ import { DraftService } from './draft.js';
 import { SettingsService } from './settings.js';
 import { LabelService } from './label.js';
 import { GmailAttachmentService } from './attachment.js';
+import { SendAsService } from './sendAs.js';
 
 /**
  * Gmail service implementation extending BaseGoogleService for common auth handling.
@@ -41,17 +45,19 @@ export class GmailService extends BaseGoogleService<ReturnType<typeof google.gma
   private settingsService: SettingsService;
   private labelService: LabelService;
   private attachmentService: GmailAttachmentService;
+  private sendAsService: SendAsService;
   private initialized = false;
-  
+
   constructor(config?: GmailModuleConfig) {
     super({ serviceName: 'Gmail', version: 'v1' });
-    
+
     this.searchService = new SearchService();
     this.attachmentService = GmailAttachmentService.getInstance();
     this.emailService = new EmailService(this.searchService, this.attachmentService);
     this.draftService = new DraftService(this.attachmentService);
     this.settingsService = new SettingsService();
     this.labelService = new LabelService();
+    this.sendAsService = new SendAsService();
   }
 
   private async ensureInitialized(email: string) {
@@ -109,7 +115,8 @@ export class GmailService extends BaseGoogleService<ReturnType<typeof google.gma
         this.settingsService.updateClient(client);
         this.labelService.updateClient(client);
         this.attachmentService.updateClient(client);
-        
+        this.sendAsService.updateClient(client);
+
         return client;
       }
     );
@@ -154,5 +161,11 @@ export class GmailService extends BaseGoogleService<ReturnType<typeof google.gma
   async getAttachment(email: string, messageId: string, filename: string) {
     await this.ensureInitialized(email);
     return this.attachmentService.getAttachment(email, messageId, filename);
+  }
+
+  // Send-As Management
+  async manageSendAs(params: ManageSendAsParams): Promise<SendAsAddress | GetSendAsResponse | void> {
+    await this.getGmailClient(params.email);
+    return this.sendAsService.manageSendAs(params);
   }
 }

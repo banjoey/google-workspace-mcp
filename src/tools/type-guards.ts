@@ -13,7 +13,8 @@ BaseToolArguments,
   DriveFolderArgs,
   DrivePermissionArgs,
   DriveDeleteArgs,
-  ManageAttachmentParams
+  ManageAttachmentParams,
+  ManageSendAsParams
 } from './types.js';
 import { GetContactsParams } from '../modules/contacts/types.js';
 
@@ -344,5 +345,50 @@ export function isGetContactsParams(args: unknown): args is GetContactsParams {
 export function assertGetContactsParams(args: unknown): asserts args is GetContactsParams {
   if (!isGetContactsParams(args)) {
     throw new Error('Invalid contacts parameters. Required: email, personFields');
+  }
+}
+
+// Send-As Management Type Guards
+export function isManageSendAsParams(args: unknown): args is ManageSendAsParams {
+  if (typeof args !== 'object' || args === null) return false;
+  const params = args as Partial<ManageSendAsParams>;
+
+  return typeof params.email === 'string' &&
+    typeof params.action === 'string' &&
+    ['list', 'get', 'create', 'update', 'delete', 'verify'].includes(params.action) &&
+    (params.sendAsEmail === undefined || typeof params.sendAsEmail === 'string') &&
+    (params.data === undefined || (() => {
+      if (typeof params.data !== 'object' || params.data === null) return false;
+      const data = params.data as {
+        displayName?: string;
+        replyToAddress?: string;
+        signature?: string;
+        treatAsAlias?: boolean;
+        isDefault?: boolean;
+        smtpMsa?: {
+          host: string;
+          port: number;
+          username?: string;
+          password?: string;
+          securityMode?: string;
+        };
+      };
+      return (data.displayName === undefined || typeof data.displayName === 'string') &&
+        (data.replyToAddress === undefined || typeof data.replyToAddress === 'string') &&
+        (data.signature === undefined || typeof data.signature === 'string') &&
+        (data.treatAsAlias === undefined || typeof data.treatAsAlias === 'boolean') &&
+        (data.isDefault === undefined || typeof data.isDefault === 'boolean') &&
+        (data.smtpMsa === undefined || (
+          typeof data.smtpMsa === 'object' &&
+          data.smtpMsa !== null &&
+          typeof data.smtpMsa.host === 'string' &&
+          typeof data.smtpMsa.port === 'number'
+        ));
+    })());
+}
+
+export function assertManageSendAsParams(args: unknown): asserts args is ManageSendAsParams {
+  if (!isManageSendAsParams(args)) {
+    throw new Error('Invalid send-as management parameters. Required: email, action');
   }
 }

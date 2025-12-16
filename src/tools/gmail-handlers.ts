@@ -39,7 +39,7 @@ import {
   OutgoingGmailAttachment,
   IncomingGmailAttachment
 } from '../modules/gmail/types.js';
-import { ManageAttachmentParams } from './types.js';
+import { ManageAttachmentParams, ManageSendAsParams } from './types.js';
 
 interface SearchEmailsParams {
   email: string;
@@ -570,6 +570,49 @@ export async function handleManageWorkspaceLabelFilter(params: ManageLabelFilter
       throw new McpError(
         ErrorCode.InternalError,
         `Failed to manage label filter: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
+    }
+  });
+}
+
+export async function handleManageWorkspaceSendAs(params: ManageSendAsParams) {
+  await initializeServices();
+  const { email, action, sendAsEmail } = params;
+
+  if (!email) {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      'Email address is required'
+    );
+  }
+
+  if (!action) {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      'Action is required'
+    );
+  }
+
+  // For actions other than list, sendAsEmail is required
+  if (action !== 'list' && !sendAsEmail) {
+    throw new McpError(
+      ErrorCode.InvalidParams,
+      `sendAsEmail is required for ${action} action`
+    );
+  }
+
+  validateEmail(email);
+  if (sendAsEmail) {
+    validateEmail(sendAsEmail);
+  }
+
+  return accountManager.withTokenRenewal(email, async () => {
+    try {
+      return await gmailService.manageSendAs(params);
+    } catch (error) {
+      throw new McpError(
+        ErrorCode.InternalError,
+        `Failed to manage send-as address: ${error instanceof Error ? error.message : 'Unknown error'}`
       );
     }
   });
